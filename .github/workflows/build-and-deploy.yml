@@ -85,10 +85,13 @@ jobs:
     # so perf instruction counts work (user-space-only at paranoid=2).
     # The cache volume is shared by all jobs that build tests (bump the tag's
     # suffix to start over with an empty volume; only master writes it back).
-    # Forks have no Namespace Cloud account, so nscloud-* labels queue
-    # indefinitely outside leanprover; fall back to ubuntu-latest there (only
-    # perf telemetry and the shared cache volume are skipped; correctness is
-    # unchanged).
+    # Workflow runs hosted in fork repositories (outside the leanprover org)
+    # have no Namespace Cloud account, so nscloud-* labels queue indefinitely
+    # there; fall back to ubuntu-latest when github.repository_owner !=
+    # 'leanprover'. PRs from external forks targeting leanprover/lean-kernel-arena
+    # still run in leanprover's runner pool (github.repository_owner ==
+    # 'leanprover') and intentionally keep the Namespace runners and read-only
+    # cache volume.
     runs-on: ${{ fromJSON(github.repository_owner == 'leanprover' && '["nscloud-ubuntu-22.04-amd64-8x16-with-cache","nscloud-cache-tag-lka-tests-v2","nscloud-cache-size-50gb","nscloud-cache-allow-commit-from-master"]' || '"ubuntu-latest"') }}
     timeout-minutes: 360
     strategy:
@@ -229,8 +232,9 @@ jobs:
 
   test-stats:
     name: Build test stats and tarball
-    # Shared Namespace cache volume on leanprover (only master writes back);
-    # fall back to ubuntu-latest on forks where nscloud-* runners do not exist.
+    # Shared Namespace cache volume on leanprover (incl. fork PRs targeting
+    # leanprover/lean-kernel-arena, which read the volume); fall back to
+    # ubuntu-latest for workflow runs hosted in fork repositories.
     runs-on: ${{ fromJSON(github.repository_owner == 'leanprover' && '["nscloud-ubuntu-22.04-amd64-8x16-with-cache","nscloud-cache-tag-lka-tests-v2","nscloud-cache-size-50gb","nscloud-cache-allow-commit-from-master"]' || '"ubuntu-latest"') }}
     steps:
       - name: Checkout repository
