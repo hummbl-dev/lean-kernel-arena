@@ -82,15 +82,14 @@ jobs:
     # An empty matrix is an error, rather than no jobs
     if: needs.select.outputs.matrix != '[]'
     # Namespace runner: unlike GitHub-hosted runners it exposes a vPMU,
-    # so perf instruction counts work (user-space-only at paranoid=2)
-    runs-on:
-      # The cache volume is shared by all jobs that build tests. Bump the tag's
-      # suffix to start over with an empty volume.
-      - nscloud-ubuntu-22.04-amd64-8x16-with-cache
-      - nscloud-cache-tag-lka-tests-v2
-      - nscloud-cache-size-50gb
-      # Only master writes the volume back; pull requests read it
-      - nscloud-cache-allow-commit-from-master
+    # so perf instruction counts work (user-space-only at paranoid=2).
+    # The cache volume is shared by all jobs that build tests (bump the tag's
+    # suffix to start over with an empty volume; only master writes it back).
+    # Forks have no Namespace Cloud account, so nscloud-* labels queue
+    # indefinitely outside leanprover; fall back to ubuntu-latest there (only
+    # perf telemetry and the shared cache volume are skipped; correctness is
+    # unchanged).
+    runs-on: ${{ fromJSON(github.repository_owner == 'leanprover' && '["nscloud-ubuntu-22.04-amd64-8x16-with-cache","nscloud-cache-tag-lka-tests-v2","nscloud-cache-size-50gb","nscloud-cache-allow-commit-from-master"]' || '"ubuntu-latest"') }}
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -109,6 +108,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Mount cache volume
+        if: github.repository_owner == 'leanprover'
         uses: ./.github/actions/cache-volume
 
       - name: Install Nix
@@ -170,7 +170,7 @@ jobs:
           GITHUB_JOB_ID: ${{ job.check_run_id }}
 
       - name: Cache volume stats
-        if: always()
+        if: always() && github.repository_owner == 'leanprover'
         run: .github/cache-stats.sh "${{ matrix.checker }}"
 
       - name: Stage results for upload
@@ -229,14 +229,9 @@ jobs:
 
   test-stats:
     name: Build test stats and tarball
-    runs-on:
-      # The cache volume is shared by all jobs that build tests. Bump the tag's
-      # suffix to start over with an empty volume.
-      - nscloud-ubuntu-22.04-amd64-8x16-with-cache
-      - nscloud-cache-tag-lka-tests-v2
-      - nscloud-cache-size-50gb
-      # Only master writes the volume back; pull requests read it
-      - nscloud-cache-allow-commit-from-master
+    # Shared Namespace cache volume on leanprover (only master writes back);
+    # fall back to ubuntu-latest on forks where nscloud-* runners do not exist.
+    runs-on: ${{ fromJSON(github.repository_owner == 'leanprover' && '["nscloud-ubuntu-22.04-amd64-8x16-with-cache","nscloud-cache-tag-lka-tests-v2","nscloud-cache-size-50gb","nscloud-cache-allow-commit-from-master"]' || '"ubuntu-latest"') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -246,6 +241,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Mount cache volume
+        if: github.repository_owner == 'leanprover'
         uses: ./.github/actions/cache-volume
 
       - name: Install Nix
@@ -266,7 +262,7 @@ jobs:
         shell: 'nix develop -c bash -euxo pipefail {0}'
 
       - name: Cache volume stats
-        if: always()
+        if: always() && github.repository_owner == 'leanprover'
         run: .github/cache-stats.sh "test-stats"
 
       - name: Stage test stats for upload
