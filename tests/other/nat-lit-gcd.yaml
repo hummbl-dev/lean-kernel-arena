@@ -1,0 +1,8 @@
+description: |
+  Native kernel `Nat.gcd` on multi-limb (`> 2^64`) literals and zero
+  boundaries (`gcd 0 a = a`, `gcd a Nat.zero = a`, `gcd 0 0 = 0`).
+  The main pair is `13 * (2^64 + 1)` and `21 * (2^64 + 1)`, whose true gcd
+  is `2^64 + 1` whereas 64-bit truncation yields `gcd(13, 21) = 1`.
+leanfile: tests/other/nat-lit-ext.lean
+export-decls: ["natGcdLarge", "natGcdZeroLeft", "natGcdZeroRight", "natGcdZeroZero"]
+outcome: accept

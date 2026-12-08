@@ -1,0 +1,12 @@
+description: |
+  Wrong claimed result for multi-limb `Nat.gcd`:
+
+      natGcdBad : Nat.gcd (13 * (2^64 + 1)) (21 * (2^64 + 1)) = 1
+        := Eq.refl (Nat.gcd 239807672958224171021 387381625547900583957)
+
+  Injected with `debug.skipKernelTC`. The true gcd is `2^64 + 1`, while
+  truncating the inputs to 64 bits yields `gcd(13, 21) = 1`. A sound
+  checker must reject; a u64-truncating checker would falsely accept.
+leanfile: tests/other/nat-lit-ext-bad.lean
+export-decls: ["natGcdBad"]
+outcome: reject

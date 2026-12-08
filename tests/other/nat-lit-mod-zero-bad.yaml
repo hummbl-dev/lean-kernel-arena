@@ -1,0 +1,12 @@
+description: |
+  Wrong claimed result for modulo by zero:
+
+      natModZeroBad : Nat.mod 12345678901234567890123456789 0 = 0
+        := Eq.refl (Nat.mod 12345678901234567890123456789 0)
+
+  Injected with `debug.skipKernelTC`. Lean defines `Nat.mod a 0 = a`, so a
+  sound checker must reject this claim; a checker that erroneously returns
+  `0` for modulo by zero would falsely accept.
+leanfile: tests/other/nat-lit-ext-bad.lean
+export-decls: ["natModZeroBad"]
+outcome: reject

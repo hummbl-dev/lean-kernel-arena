@@ -1,0 +1,9 @@
+description: |
+  Total `Nat.div` in Lean's kernel Nat-literal extension: dividing by zero
+  returns `0` (for both `.lit 0` and the `Nat.zero` constructor via
+  `is_nat_lit_ext`), and multi-limb (`> 2^64`) division reduces natively.
+  Checkers that delegate to host integer division without guarding a zero
+  divisor will panic or diverge.
+leanfile: tests/other/nat-lit-ext.lean
+export-decls: ["natDivZero", "natDivNatZero", "natDivBig"]
+outcome: accept

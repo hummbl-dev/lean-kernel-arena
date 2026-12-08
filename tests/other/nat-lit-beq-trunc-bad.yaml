@@ -1,0 +1,12 @@
+description: |
+  Wrong claimed result for multi-limb `Nat.beq`:
+
+      natBeqTruncBad : Nat.beq (2^64 + 1) 1 = true
+        := Eq.refl (Nat.beq 18446744073709551617 1)
+
+  Injected with `debug.skipKernelTC`. Both operands share identical low
+  64 bits (`1`), so a u64-truncating checker would falsely accept. A sound
+  checker must reject the declaration type mismatch.
+leanfile: tests/other/nat-lit-ext-bad.lean
+export-decls: ["natBeqTruncBad"]
+outcome: reject

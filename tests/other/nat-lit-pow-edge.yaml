@@ -1,0 +1,8 @@
+description: |
+  Native kernel `Nat.pow` boundary cases (`0^0 = 1`, `1^1000000 = 1`,
+  `0^1000000 = 0`) and multi-limb exponentiation (`2^100 > 2^64`).
+  The `1000000` exponent fits in `size_t` while remaining too large for
+  naive `Nat.succ` unfolding.
+leanfile: tests/other/nat-lit-ext.lean
+export-decls: ["natPowZeroZero", "natPowOneLarge", "natPowZeroLarge", "natPowTwo100"]
+outcome: accept

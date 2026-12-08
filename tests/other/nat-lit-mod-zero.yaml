@@ -1,0 +1,8 @@
+description: |
+  Total `Nat.mod` in Lean's kernel Nat-literal extension: `Nat.mod a 0 = a`
+  (for both `.lit 0` and `Nat.zero`), plus multi-limb (`> 2^64`) remainder.
+  Separates checkers that return `0` or panic on modulo by zero from Lean's
+  total `Nat.mod` definition.
+leanfile: tests/other/nat-lit-ext.lean
+export-decls: ["natModZero", "natModNatZero", "natModBig"]
+outcome: accept

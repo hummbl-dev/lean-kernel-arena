@@ -1,0 +1,16 @@
+description: |
+  Isolated multi-limb (`> u64::MAX`) checks for the remaining kernel
+  `reduce_nat` operations: `Nat.succ` carry across `2^64 - 1 → 2^64`,
+  `Nat.mul` past `2^128`, `Nat.beq` distinguishing `2^64 + 1` from `1`
+  (identical low 64 bits), and bitwise `Nat.land`, `Nat.lor`, `Nat.xor`
+  above bit 64.
+leanfile: tests/other/nat-lit-ext.lean
+export-decls:
+  - "natSuccCarryU64"
+  - "natMulBig"
+  - "natBeqBigTrue"
+  - "natBeqBigFalse"
+  - "natLandBig"
+  - "natLorBig"
+  - "natXorBig"
+outcome: accept

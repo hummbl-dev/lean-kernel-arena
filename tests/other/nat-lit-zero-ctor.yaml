@@ -1,0 +1,8 @@
+description: |
+  Lean's kernel `is_nat_lit_ext` treats the `Nat.zero` constructor as a
+  literal operand alongside `.lit` in `reduce_nat`. Tests `Nat.add`,
+  `Nat.mul`, `Nat.sub`, and `Nat.ble` combining `Nat.zero` with `2^64`,
+  so unfolding to `Nat.succ` chains is not a fallback.
+leanfile: tests/other/nat-lit-ext.lean
+export-decls: ["natAddZeroCtor", "natMulZeroCtor", "natSubZeroCtor", "natBleZeroCtor"]
+outcome: accept
